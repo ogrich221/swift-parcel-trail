@@ -35,7 +35,8 @@
 - [x] Verify mobile layout, public request submissions, unknown tracking numbers and shipment privacy tests.
 - [x] Verify signed-in booking submission: temporary request reached the owner inbox and the owner's pending review status refreshed in the customer's booking history; request removed afterward.
 - [ ] Verify positive operational tracking: awaiting actual company shipment records.
-- [ ] Official contact details, supported destinations and genuine reviews: awaiting owner information.- [x] Connect Tawk.to live chat widget on public pages (not admin); sandbox browser blocks the external chat service, real-browser rendering unverified.
+- [ ] Official contact details, supported destinations and genuine reviews: awaiting owner information.
+- [x] Remove the Tawk.to live chat widget from public pages.
 - [x] Set +1 000 000 SED as the published contact phone number on the contact page.
 - [x] Remove the admin dashboard route from the home page so the ceo 001 account gets no dashboard entry point there.
 
