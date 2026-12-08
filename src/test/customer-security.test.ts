@@ -10,7 +10,7 @@ beforeAll(async()=>{
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT current_setting('request.jwt.claim.sub',true)::uuid $$;
     CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT jsonb_build_object('session_id','verified-session') $$;
     CREATE FUNCTION public.is_master_admin() RETURNS boolean LANGUAGE sql STABLE AS $$ SELECT false $$;
-    CREATE TABLE public.profiles(id uuid PRIMARY KEY,first_name text DEFAULT '',last_name text DEFAULT '',phone text DEFAULT 'original-phone',customer_id text DEFAULT 'SDE-C-ORIGINAL',account_status text DEFAULT 'active',address text DEFAULT '',city text DEFAULT '',state text DEFAULT '',country text DEFAULT '',avatar_path text DEFAULT '',updated_by uuid);
+    CREATE TABLE public.profiles(id uuid PRIMARY KEY,first_name text DEFAULT '',last_name text DEFAULT '',phone text DEFAULT 'original-phone',customer_id text DEFAULT 'SDE-C-ORIGINAL',account_status text DEFAULT 'active',address text DEFAULT '',city text DEFAULT '',state text DEFAULT '',country text DEFAULT '',avatar_path text DEFAULT '',suspension_reason text DEFAULT '',updated_by uuid);
     CREATE FUNCTION public.is_active_customer() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT EXISTS(SELECT 1 FROM profiles WHERE id=auth.uid() AND account_status='active') $$;
     CREATE TABLE public.service_requests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid,kind text CHECK(kind IN('contact','quote','booking','newsletter')),email text,details jsonb);
     CREATE TABLE public.support_replies(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),request_id uuid,message text);
@@ -31,6 +31,9 @@ beforeAll(async()=>{
   await db.exec(readFileSync('drizzle/migrations/0009_customer_dashboard_access.sql','utf8'));
   await db.exec(readFileSync('drizzle/migrations/0010_customer_notification_preferences.sql','utf8'));
   await db.exec(readFileSync('drizzle/migrations/0017_require_admin_approval_for_new_users.sql','utf8'));
+  await db.exec(`ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+    CREATE POLICY "Own profile or master administrator" ON public.profiles FOR SELECT TO authenticated USING(id=auth.uid() OR public.is_master_admin());`);
+  await db.exec(readFileSync('drizzle/migrations/0018_restrict_suspended_profile_access.sql','utf8'));
   await db.exec(`SET request.jwt.claim.sub='${owner}';`);
 },35000);
 afterAll(async()=>{await db?.close();});
@@ -81,12 +84,20 @@ describe('customer database security',()=>{
   it('defaults newly registered profiles to pending and blocks protected access until approved',async()=>{
     const newcomer='77777777-7777-4777-8777-777777777777';
     await db.exec(`INSERT INTO profiles(id) VALUES('${newcomer}');SET request.jwt.claim.sub='${newcomer}';SET ROLE authenticated;`);
-    const created=await db.query<{account_status:string}>(`SELECT account_status FROM profiles WHERE id='${newcomer}'`);
+    const created=await db.query<{account_status:string}>(`SELECT get_customer_access_status()->>'account_status' AS account_status`);
     expect(created.rows[0]?.account_status).toBe('pending');
     await expect(db.exec("SELECT update_customer_profile('{\"first_name\":\"Early\"}')")).rejects.toThrow('Active customer required');
     await expect(db.exec(`INSERT INTO service_requests(user_id,kind) VALUES('${newcomer}','booking')`)).rejects.toThrow('row-level security');
     await db.exec(`RESET ROLE;UPDATE profiles SET account_status='active' WHERE id='${newcomer}';SET ROLE authenticated;`);
     await db.exec("SELECT update_customer_profile('{\"first_name\":\"Approved\"}')");
     await db.exec(`RESET ROLE;SET request.jwt.claim.sub='${owner}';`);
+  });
+  it('hides full profiles after suspension and exposes only status and reason',async()=>{
+    await db.exec(`UPDATE profiles SET account_status='suspended',suspension_reason='Verification required' WHERE id='${owner}';SET ROLE authenticated;`);
+    const profiles=await db.query('SELECT * FROM profiles');
+    expect(profiles.rows).toHaveLength(0);
+    const result=await db.query<{access:Record<string,string>}>(`SELECT get_customer_access_status() AS access`);
+    expect(result.rows[0]?.access).toEqual({account_status:'suspended',suspension_reason:'Verification required'});
+    await db.exec(`RESET ROLE;UPDATE profiles SET account_status='active',suspension_reason='' WHERE id='${owner}';`);
   });
 });

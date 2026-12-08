@@ -30,9 +30,10 @@ import { saveCustomerProfile, saveCustomerAvatar } from '@/lib/customer/customer
 import { validatePicture, profileInput } from '@/lib/customer/schema';
 import { supabase } from '@/integrations/supabase/client';
 import { shipmentDisplayStatus } from '@/lib/shipment';
+import { CustomerPicture } from '@/components/customer/picture';
 
 export function CustomerProfile() {
-  const { profile, account, avatar, shipments = [] } = useCustomer();
+  const { profile, account, shipments = [] } = useCustomer();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState('');
@@ -167,14 +168,19 @@ export function CustomerProfile() {
           <div className="flex items-start sm:items-center gap-5">
             <div className="relative group shrink-0">
               <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-primary/20 shadow-md bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center text-primary font-bold text-2xl sm:text-3xl">
-                {preview || avatar ? (
+                {preview ? (
                   <img
-                    src={preview || avatar}
+                    src={preview}
                     alt={fullName}
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span>{initials.toUpperCase()}</span>
+                  <CustomerPicture
+                    path={profile.avatar_path}
+                    alt={fullName}
+                    className="w-full h-full object-cover"
+                    fallback={<span>{initials.toUpperCase()}</span>}
+                  />
                 )}
               </div>
 

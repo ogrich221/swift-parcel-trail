@@ -127,6 +127,13 @@
       "when": 1795517060873,
       "tag": "0017_require_admin_approval_for_new_users",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796743573819,
+      "tag": "0018_restrict_suspended_profile_access",
+      "breakpoints": true
     }
   ]
 }

@@ -19,16 +19,17 @@ export type Database = {
           action: string
           actor_id: string | null
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           entity_id: string | null
           entity_type: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity_id?: string | null
           entity_type: string
           id?: string
@@ -37,7 +38,7 @@ export type Database = {
           action?: string
           actor_id?: string | null
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           entity_id?: string | null
           entity_type?: string
           id?: string
@@ -51,6 +52,7 @@ export type Database = {
           session_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ended_at?: string | null
           last_seen?: string
@@ -70,16 +72,17 @@ export type Database = {
           currency: string
           id: boolean
           idle_minutes: number
-          notification_preferences: Json
+          notification_preferences: NonNullable<Json>
           require_mfa: boolean
           timezone: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           currency?: string
           id?: boolean
           idle_minutes?: number
-          notification_preferences?: Json
+          notification_preferences?: NonNullable<Json>
           require_mfa?: boolean
           timezone?: string
           updated_by?: string | null
@@ -88,7 +91,7 @@ export type Database = {
           currency?: string
           id?: boolean
           idle_minutes?: number
-          notification_preferences?: Json
+          notification_preferences?: NonNullable<Json>
           require_mfa?: boolean
           timezone?: string
           updated_by?: string | null
@@ -107,6 +110,7 @@ export type Database = {
           updated_by: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -146,6 +150,7 @@ export type Database = {
           session_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           first_seen?: string
           last_seen?: string
@@ -178,6 +183,7 @@ export type Database = {
           status: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           driver_id: string
@@ -223,6 +229,7 @@ export type Database = {
           phone: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -248,6 +255,7 @@ export type Database = {
           email: string
           id: boolean
         }
+        ComputedFields: never
         Insert: {
           email?: string
           id?: boolean
@@ -270,6 +278,7 @@ export type Database = {
           status: string
           verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -315,13 +324,14 @@ export type Database = {
           first_name: string
           id: string
           last_name: string
-          notification_preferences: Json
+          notification_preferences: NonNullable<Json>
           phone: string
           postal_code: string
           state: string
           suspension_reason: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           account_status?: string
           address?: string
@@ -334,7 +344,7 @@ export type Database = {
           first_name?: string
           id: string
           last_name?: string
-          notification_preferences?: Json
+          notification_preferences?: NonNullable<Json>
           phone?: string
           postal_code?: string
           state?: string
@@ -353,7 +363,7 @@ export type Database = {
           first_name?: string
           id?: string
           last_name?: string
-          notification_preferences?: Json
+          notification_preferences?: NonNullable<Json>
           phone?: string
           postal_code?: string
           state?: string
@@ -365,7 +375,7 @@ export type Database = {
       service_requests: {
         Row: {
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           email: string
           id: string
           kind: string
@@ -376,9 +386,10 @@ export type Database = {
           updated_by: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           email: string
           id?: string
           kind: string
@@ -391,7 +402,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           email?: string
           id?: string
           kind?: string
@@ -416,6 +427,7 @@ export type Database = {
           status: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           delivery_verified?: boolean
           description?: string
@@ -481,6 +493,7 @@ export type Database = {
           updated_by: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           cancelled_at?: string | null
           created_at?: string
@@ -555,6 +568,7 @@ export type Database = {
           request_id: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -585,6 +599,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
@@ -599,23 +614,24 @@ export type Database = {
       }
       website_content: {
         Row: {
-          draft: Json
+          draft: NonNullable<Json>
           id: boolean
-          published: Json
+          published: NonNullable<Json>
           published_at: string | null
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
-          draft?: Json
+          draft?: NonNullable<Json>
           id?: boolean
-          published?: Json
+          published?: NonNullable<Json>
           published_at?: string | null
           updated_by?: string | null
         }
         Update: {
-          draft?: Json
+          draft?: NonNullable<Json>
           id?: boolean
-          published?: Json
+          published?: NonNullable<Json>
           published_at?: string | null
           updated_by?: string | null
         }
@@ -626,7 +642,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_operational_stats: { Args: never; Returns: Json }
+      admin_operational_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       admin_tracking_event: {
         Args: {
           p_actor: string
@@ -641,9 +660,16 @@ export type Database = {
         }
         Returns: string
       }
-      get_published_website_content: { Args: never; Returns: Json }
-      is_active_customer: { Args: never; Returns: boolean }
-      is_master_admin: { Args: never; Returns: boolean }
+      get_customer_access_status: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_published_website_content: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      is_active_customer: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_master_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       manage_customer_notification: {
         Args: { p_action?: string; p_id?: string }
         Returns: undefined
